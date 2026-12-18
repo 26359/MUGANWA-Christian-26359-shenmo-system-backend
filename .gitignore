@@ -1,38 +1,29 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+﻿# Generated files
+**/target/
+**/node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+**/application-local.properties
+*.local
 
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-
-### Local secrets (never commit) ###
-application-local.properties
+# Logs
 *.log
+logs/
+npm-debug.log*
 
+# IDE and operating system files
+.idea/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+.sts4-cache/
+.vscode/
+.DS_Store
+Thumbs.db

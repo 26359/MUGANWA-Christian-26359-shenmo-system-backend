@@ -1,9 +1,9 @@
-# Shenmo System Frontend
+﻿# Shenmo System Frontend
 
 **Author:** MUGANWA Christian  
 **Student ID:** 26359  
 **Project:** Shenmo System (Full-Stack Customer Service Management)  
-**Repository:** `shenmo-system-frontend`
+**Repository:** `frontend`
 
 ## Overview
 
@@ -34,7 +34,7 @@ React single-page administration dashboard connected to the Shenmo System Spring
    ```sql
    CREATE DATABASE shenmo_system;
    ```
-3. In the backend directory (`MUGANWA-Christian-26359-shenmo-system-backend-master`), create an `application-local.properties` file (gitignored) with your local PostgreSQL password:
+3. In the backend directory (`backend`), create an `application-local.properties` file (gitignored) with your local PostgreSQL password:
    ```properties
    spring.datasource.password=YOUR_POSTGRES_PASSWORD
    ```
@@ -48,7 +48,7 @@ React single-page administration dashboard connected to the Shenmo System Spring
 ## Installation & Running
 
 ### 1. Run the Backend
-From `MUGANWA-Christian-26359-shenmo-system-backend-master`:
+From `backend`:
 ```bash
 # Windows
 .\mvnw.cmd spring-boot:run
@@ -59,7 +59,7 @@ From `MUGANWA-Christian-26359-shenmo-system-backend-master`:
 Ensure port `8080` is free before starting Spring Boot. The backend seeds sample data automatically via `src/main/resources/data.sql`.
 
 ### 2. Install & Run the Frontend
-From `shenmo-system-frontend`:
+From `frontend`:
 ```bash
 npm install
 npm run dev
@@ -73,14 +73,14 @@ npm run build
 
 ## Implemented Routes & Features
 
-- `/` — Dashboard overview with summary stats and service requests grouped by status
-- `/customers` — Full Customer CRUD, search by last name, and link to customer service-note history
-- `/customers/:customerCode/service-notes` — Customer service-note history and note deletion
-- `/agents` — Full Agent CRUD displaying assigned counter and skills
-- `/agents/:id` — Agent details, assigned customers, skill assignment, and counter reassignment
-- `/skills` — Full Skill CRUD with all/unused filtering
-- `/counters` — Full Counter CRUD with all/free filtering
-- `/service-requests` — Service requests list, status filtering, date-range filtering, status transitions, and delete
-- `/service-requests/new` — Create service request form (status assigned automatically by backend)
-- `/service-requests/:id` — Service request details and resolved-only service note creation
-- `*` — 404 Page Not Found inside shared navigation layout
+- `/` â€” Dashboard overview with summary stats and service requests grouped by status
+- `/customers` â€” Full Customer CRUD, search by last name, and link to customer service-note history
+- `/customers/:customerCode/service-notes` â€” Customer service-note history and note deletion
+- `/agents` â€” Full Agent CRUD displaying assigned counter and skills
+- `/agents/:id` â€” Agent details, assigned customers, skill assignment, and counter reassignment
+- `/skills` â€” Full Skill CRUD with all/unused filtering
+- `/counters` â€” Full Counter CRUD with all/free filtering
+- `/service-requests` â€” Service requests list, status filtering, date-range filtering, status transitions, and delete
+- `/service-requests/new` â€” Create service request form (status assigned automatically by backend)
+- `/service-requests/:id` â€” Service request details and resolved-only service note creation
+- `*` â€” 404 Page Not Found inside shared navigation layout

@@ -1,80 +1,95 @@
-# Shenmo System
+﻿# Shenmo System
 
-**Author:** MUGANWA Christian  
-**Student ID:** 26359  
-**Project:** Shenmo System (Spring Boot backend)  
-**Repo:** shenmo-system-backend
+Shenmo System is a full-stack customer service management application. The React dashboard uses a Spring Boot REST API backed by PostgreSQL to manage skills, counters, agents, customers, service requests, and service notes.
 
-## Description
+## Architecture
 
-Spring Boot backend for a university exam. CRUD and business logic for skills, counters, agents, customers, service requests and service notes, using PostgreSQL and Spring Data JPA. Entities are used directly as request/response bodies (no DTOs).
-
-## Tech stack
-
-- Java 17, Maven, Spring Boot
-- Spring Web, Spring Data JPA, PostgreSQL driver
-- Database: PostgreSQL, database `shenmo_system`
-
-## application.properties
-
-Edit `src/main/resources/application.properties` before running:
-
+```text
+backend/   Spring Boot 4.1.2, Java 25, Maven, PostgreSQL
+frontend/  React 19, Vite 6, React Router, Axios
 ```
-spring.datasource.url=jdbc:postgresql://localhost:5432/shenmo_system
+
+The applications are independent: Maven dependencies and commands live under `backend/`; npm dependencies and commands live under `frontend/`.
+
+## Requirements
+
+- Java 25
+- PostgreSQL
+- Node.js and npm
+
+The Maven wrapper is included. The frontend dependencies are listed in `frontend/package-lock.json`.
+
+## Database setup
+
+Create a PostgreSQL database named `shenmo_system` on `localhost:5432`:
+
+```sql
+CREATE DATABASE shenmo_system;
+```
+
+The checked-in `backend/src/main/resources/application.properties` configures the local database URL and imports `backend/application-local.properties` when present. Create that ignored local file to set your database credentials, for example:
+
+```properties
 spring.datasource.username=postgres
-spring.datasource.password=PLACEHOLDER   <-- replace with your PostgreSQL password
+spring.datasource.password=YOUR_POSTGRES_PASSWORD
 ```
 
-Hibernate DDL is set to `update` and `data.sql` seeds the database on startup.
+Keep real credentials out of tracked files. Hibernate updates the schema and `data.sql` seeds sample records when the backend starts.
 
-## Steps to run the API
+## Run the backend
 
-1. Install PostgreSQL and create the database:
+From the repository root:
 
-   ```sql
-   CREATE DATABASE shenmo_system;
-   ```
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
 
-2. Edit `src/main/resources/application.properties` and set `spring.datasource.password` to your PostgreSQL password.
+The API listens on `http://localhost:8080`. To compile and run backend tests:
 
-3. Build the project:
+```powershell
+.\mvnw.cmd test
+```
 
-   ```bash
-   ./mvnw clean package -DskipTests
-   ```
+The Postman collection is at `backend/shenmo-system-midterm.postman_collection.json`.
 
-   (On Windows use `mvnw.cmd` instead of `./mvnw`.)
+## Run the frontend
 
-4. Run the API:
+In a second terminal from the repository root:
 
-   ```bash
-   ./mvnw spring-boot:run
-   ```
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
-   The API starts on `http://localhost:8080`.
+Open `http://localhost:5173`. The frontend API client in `frontend/src/api/api.js` uses `http://localhost:8080/api`; the backend CORS configuration allows the Vite origin at `http://localhost:5173`.
 
-5. Seed data is loaded automatically from `src/main/resources/data.sql` on startup
-   (`spring.sql.init.mode=always`).
+Build the production frontend bundle with:
 
-6. Import `shenmo-system-midterm.postman_collection.json` into Postman to test all endpoints.
+```powershell
+cd frontend
+npm run build
+```
 
-## Endpoints
+## Directory structure
 
-- A2 CRUD: `/api/{skills|counters|agents|customers|service-requests}/save | /all | /{id} | /update/{id} | /delete/{id}`
-- B1: `GET /api/customers/by-last-name?lastName=uwimana`
-- B2: `GET /api/service-requests/by-status?status=OPENED`
-- B3: `GET /api/service-requests/between?start=2026-10-01&end=2026-10-31`
-- C1: `GET /api/agents/by-skill?name=billing`
-- C2: `GET /api/counters/free`
-- C3: `GET /api/skills/unused`
-- C4: `GET /api/customers/of-agent/{agentId}`
-- D1: `POST /api/service-requests/save` (past date / agent conflict rules)
-- D2: `PATCH /api/service-requests/{id}/status?status=IN_PROGRESS`
-- D3: `PUT /api/agents/{agentId}/skills/{skillId}`
-- D4: `PATCH /api/agents/{agentId}/counter?counterNumber=4`
-- E1: `POST /api/service-notes/save?serviceRequestId=...`
-- E2: `GET /api/service-notes/customer/{customerCode}`
-- E3: `DELETE /api/service-notes/delete/{id}`
-- F1: `GET /api/service-requests/stats/by-status`
-- F2: `PATCH /api/service-requests/cancel-day?agentId=...&date=2026-10-20`
-- Bonus: `GET /api/dashboard/summary`, `GET /api/service-requests/page?page=0&size=5&sort=requestDate,desc`
+```text
+.
+├── backend/
+│   ├── .mvn/
+│   ├── src/
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   ├── pom.xml
+│   ├── README.md
+│   └── shenmo-system-midterm.postman_collection.json
+├── frontend/
+│   ├── src/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── vite.config.js
+│   └── README.md
+├── .gitignore
+└── README.md
+```
