@@ -55,7 +55,7 @@ public class CounterController {
     public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody Counter counter) {
         Optional<Counter> updated = counterService.update(id, counter);
         if (updated.isPresent()) {
-            return ResponseEntity.ok(updated.get());
+            return ResponseEntity.ok("Counter updated successfully");
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("The counter with that id does not exist");
     }

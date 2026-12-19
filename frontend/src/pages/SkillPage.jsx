@@ -3,7 +3,6 @@ import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import skillService from '../services/skillService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
-import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function SkillPage() {
   const [skills, setSkills] = useState([]);
@@ -14,7 +13,6 @@ export default function SkillPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const loadSkills = async (mode = filterMode) => {
     setLoading(true);
@@ -52,8 +50,8 @@ export default function SkillPage() {
     setSuccess('');
     try {
       if (editingId) {
-        await skillService.update(editingId, { name: trimmed });
-        setSuccess('Skill updated successfully');
+        const message = await skillService.update(editingId, { name: trimmed });
+        setSuccess(typeof message === 'string' ? message : 'Skill updated successfully');
       } else {
         const message = await skillService.create({ name: trimmed });
         setSuccess(typeof message === 'string' ? message : 'Skill saved successfully');
@@ -81,10 +79,7 @@ export default function SkillPage() {
     setError('');
   };
 
-  const handleDeleteConfirmed = async () => {
-    if (!confirmDelete) return;
-    const target = confirmDelete;
-    setConfirmDelete(null);
+  const handleDeleteConfirmed = async (target) => {
     setError('');
     setSuccess('');
     try {
@@ -211,7 +206,11 @@ export default function SkillPage() {
                           <button
                             type="button"
                             className="btn btn-outline-danger btn-sm"
-                            onClick={() => setConfirmDelete(skill)}
+                            onClick={() => {
+                              if (window.confirm(`Are you sure you want to delete skill "${skill.name}"?`)) {
+                                handleDeleteConfirmed(skill);
+                              }
+                            }}
                           >
                             <Trash2 size={14} aria-hidden="true" />
                             Delete
@@ -226,18 +225,6 @@ export default function SkillPage() {
           )}
         </section>
       </div>
-
-      <ConfirmDialog
-        open={Boolean(confirmDelete)}
-        title="Delete Skill"
-        message={
-          confirmDelete
-            ? `Are you sure you want to delete skill "${confirmDelete.name}"?`
-            : ''
-        }
-        onConfirm={handleDeleteConfirmed}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

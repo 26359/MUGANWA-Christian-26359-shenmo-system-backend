@@ -4,12 +4,13 @@ import {
   ArrowRight,
   Award,
   ClipboardList,
-  FileText,
   Monitor,
   UserCheck,
   Users,
 } from 'lucide-react';
-import dashboardService from '../services/dashboardService';
+import customerService from '../services/customerService';
+import agentService from '../services/agentService';
+import counterService from '../services/counterService';
 import serviceRequestService from '../services/serviceRequestService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
@@ -30,13 +31,19 @@ export default function HomePage() {
       setLoading(true);
       setError('');
       try {
-        const [summaryData, statsRows] = await Promise.all([
-          dashboardService.getSummary(),
+        const [customers, agents, freeCounters, statsRows] = await Promise.all([
+          customerService.getAll(),
+          agentService.getAll(),
+          counterService.getFree(),
           serviceRequestService.getStatsByStatus(),
         ]);
 
         if (!active) return;
-        setSummary(summaryData);
+        setSummary({
+          customers: Array.isArray(customers) ? customers.length : 0,
+          agents: Array.isArray(agents) ? agents.length : 0,
+          freeCounters: Array.isArray(freeCounters) ? freeCounters.length : 0,
+        });
 
         const mapped = {};
         for (const status of ALL_STATUSES) {
@@ -125,15 +132,6 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="stat-card">
-              <div>
-                <p className="stat-label">Service Notes</p>
-                <p className="stat-value">{summary?.serviceNotes ?? 0}</p>
-              </div>
-              <div className="stat-icon">
-                <FileText size={20} aria-hidden="true" />
-              </div>
-            </div>
           </section>
 
           <div className="grid-2">

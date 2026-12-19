@@ -63,3 +63,10 @@ INSERT INTO service_note (id, action_taken, details, minutes_spent, written_date
 ('66666666-6666-6666-6666-666666666601', 'Fixed billing', 'Resolved billing issue', 30, '2026-10-18', '55555555-5555-5555-5555-555555555503'),
 ('66666666-6666-6666-6666-666666666602', 'Technical fix', 'Fixed technical problem', 45, '2026-10-25', '55555555-5555-5555-5555-555555555506')
 ON CONFLICT (id) DO NOTHING;
+
+-- Future demo requests stay ahead of the current date. The upsert refreshes only
+-- their dates, preserving status changes made during a demo between restarts.
+INSERT INTO service_request (id, request_date, status, subject, customer_id, agent_id) VALUES
+('55555555-5555-5555-5555-555555555511', CURRENT_DATE + 1, 'OPENED', 'Future demo request 1', '44444444-4444-4444-4444-444444444401', '33333333-3333-3333-3333-333333333301'),
+('55555555-5555-5555-5555-555555555512', CURRENT_DATE + 2, 'IN_PROGRESS', 'Future demo request 2', '44444444-4444-4444-4444-444444444402', '33333333-3333-3333-3333-333333333302')
+ON CONFLICT (id) DO UPDATE SET request_date = EXCLUDED.request_date;

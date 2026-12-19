@@ -4,7 +4,6 @@ import { ArrowLeft, Clock, Trash2 } from 'lucide-react';
 import serviceNoteService from '../services/serviceNoteService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
-import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function CustomerHistoryPage() {
   const { customerCode } = useParams();
@@ -13,7 +12,6 @@ export default function CustomerHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const loadNotes = useCallback(async () => {
     setLoading(true);
@@ -32,10 +30,7 @@ export default function CustomerHistoryPage() {
     loadNotes();
   }, [loadNotes]);
 
-  const handleDeleteConfirmed = async () => {
-    if (!confirmDelete) return;
-    const target = confirmDelete;
-    setConfirmDelete(null);
+  const handleDeleteConfirmed = async (target) => {
     setError('');
     setSuccess('');
     try {
@@ -124,7 +119,11 @@ export default function CustomerHistoryPage() {
                       <button
                         type="button"
                         className="btn btn-outline-danger btn-sm"
-                        onClick={() => setConfirmDelete(note)}
+                        onClick={() => {
+                        if (window.confirm(`Are you sure you want to delete the service note "${note.actionTaken}" written on ${note.writtenDate}?`)) {
+                          handleDeleteConfirmed(note);
+                        }
+                      }}
                       >
                         <Trash2 size={14} aria-hidden="true" />
                         Delete
@@ -137,18 +136,6 @@ export default function CustomerHistoryPage() {
           </div>
         )}
       </section>
-
-      <ConfirmDialog
-        open={Boolean(confirmDelete)}
-        title="Delete Service Note"
-        message={
-          confirmDelete
-            ? `Are you sure you want to delete the service note "${confirmDelete.actionTaken}" written on ${confirmDelete.writtenDate}?`
-            : ''
-        }
-        onConfirm={handleDeleteConfirmed}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 **Author:** MUGANWA Christian  
 **Student ID:** 26359  
 **Project:** Shenmo System (Full-Stack Customer Service Management)  
-**Repository:** `frontend`
+**Repository:** [Shenmo System monorepo](https://github.com/26359/MUGANWA-Christian-26359-shenmo-system-backend)
 
 ## Overview
 

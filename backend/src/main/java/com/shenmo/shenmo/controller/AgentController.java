@@ -81,7 +81,7 @@ public class AgentController {
     public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody Agent agent) {
         Optional<Agent> updated = agentService.update(id, agent);
         if (updated.isPresent()) {
-            return ResponseEntity.ok(updated.get());
+            return ResponseEntity.ok("Agent updated successfully");
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("The agent with that id does not exist");
     }

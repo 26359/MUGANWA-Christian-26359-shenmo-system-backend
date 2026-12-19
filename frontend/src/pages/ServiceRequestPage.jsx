@@ -4,7 +4,6 @@ import { Calendar, Eye, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import serviceRequestService from '../services/serviceRequestService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
-import ConfirmDialog from '../components/ConfirmDialog';
 import StatusBadge from '../components/StatusBadge';
 
 const STATUS_FILTERS = ['ALL', 'OPENED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED_UNRESOLVED'];
@@ -12,15 +11,14 @@ const STATUS_FILTERS = ['ALL', 'OPENED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED_UNRE
 export default function ServiceRequestPage() {
   const location = useLocation();
   const [requests, setRequests] = useState([]);
-  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [status, setStatus] = useState('ALL');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
-  const [isDateFilterActive, setIsDateFilterActive] = useState(false);
+  const [appliedDateRange, setAppliedDateRange] = useState(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(location.state?.successMessage || '');
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const fetchRequests = useCallback(async (status, dateActive, start, end) => {
     setLoading(true);
@@ -43,14 +41,17 @@ export default function ServiceRequestPage() {
   }, []);
 
   useEffect(() => {
-    fetchRequests('ALL', false, '', '');
-  }, [fetchRequests]);
+    if (appliedDateRange) {
+      fetchRequests('ALL', true, appliedDateRange.start, appliedDateRange.end);
+    } else {
+      fetchRequests(status, false, '', '');
+    }
+  }, [status, appliedDateRange, fetchRequests]);
 
   const handleStatusFilter = (nextStatus) => {
-    setStatusFilter(nextStatus);
-    setIsDateFilterActive(false);
+    setStatus(nextStatus);
+    setAppliedDateRange(null);
     setSuccess('');
-    fetchRequests(nextStatus, false, '', '');
   };
 
   const handleDateFilterSubmit = (e) => {
@@ -63,19 +64,17 @@ export default function ServiceRequestPage() {
       setError('From date cannot be later than To date.');
       return;
     }
-    setIsDateFilterActive(true);
-    setStatusFilter('ALL');
+    setStatus('ALL');
+    setAppliedDateRange({ start: fromDate, end: toDate });
     setSuccess('');
-    fetchRequests('ALL', true, fromDate, toDate);
   };
 
   const handleResetFilters = () => {
     setFromDate('');
     setToDate('');
-    setIsDateFilterActive(false);
-    setStatusFilter('ALL');
+    setAppliedDateRange(null);
+    setStatus('ALL');
     setSuccess('');
-    fetchRequests('ALL', false, '', '');
   };
 
   const handleStatusTransition = async (id, nextStatus) => {
@@ -86,22 +85,19 @@ export default function ServiceRequestPage() {
       setSuccess(
         typeof message === 'string' ? message : 'Service request status updated successfully'
       );
-      await fetchRequests(statusFilter, isDateFilterActive, fromDate, toDate);
+      await fetchRequests(status, Boolean(appliedDateRange), appliedDateRange?.start || '', appliedDateRange?.end || '');
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to update service request status'));
     }
   };
 
-  const handleDeleteConfirmed = async () => {
-    if (!confirmDelete) return;
-    const target = confirmDelete;
-    setConfirmDelete(null);
+  const handleDeleteConfirmed = async (target) => {
     setError('');
     setSuccess('');
     try {
       const message = await serviceRequestService.remove(target.id);
       setSuccess(typeof message === 'string' ? message : 'Service request deleted successfully');
-      await fetchRequests(statusFilter, isDateFilterActive, fromDate, toDate);
+      await fetchRequests(status, Boolean(appliedDateRange), appliedDateRange?.start || '', appliedDateRange?.end || '');
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to delete service request'));
     }
@@ -132,16 +128,16 @@ export default function ServiceRequestPage() {
               Filter by Status
             </div>
             <div className="filter-pills">
-              {STATUS_FILTERS.map((status) => (
+              {STATUS_FILTERS.map((filterStatus) => (
                 <button
-                  key={status}
+                  key={filterStatus}
                   type="button"
                   className={`filter-pill ${
-                    !isDateFilterActive && statusFilter === status ? 'active' : ''
+                    !appliedDateRange && status === filterStatus ? 'active' : ''
                   }`}
-                  onClick={() => handleStatusFilter(status)}
+                  onClick={() => handleStatusFilter(filterStatus)}
                 >
-                  {status === 'ALL' ? 'All' : status}
+                  {filterStatus === 'ALL' ? 'All' : filterStatus}
                 </button>
               ))}
             </div>
@@ -179,7 +175,7 @@ export default function ServiceRequestPage() {
               <Calendar size={16} aria-hidden="true" />
               Show
             </button>
-            {(isDateFilterActive || statusFilter !== 'ALL') && (
+            {(appliedDateRange || status !== 'ALL') && (
               <button type="button" className="btn btn-secondary" onClick={handleResetFilters}>
                 <RotateCcw size={16} aria-hidden="true" />
                 Reset
@@ -218,7 +214,9 @@ export default function ServiceRequestPage() {
               <tbody>
                 {requests.map((req) => (
                   <tr key={req.id}>
-                    <td style={{ whiteSpace: 'nowrap' }}>{req.requestDate}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <Link to={`/service-requests/${req.id}`}>{req.requestDate}</Link>
+                    </td>
                     <td>
                       {req.customer ? (
                         <div>
@@ -298,7 +296,11 @@ export default function ServiceRequestPage() {
                         <button
                           type="button"
                           className="btn btn-outline-danger btn-sm"
-                          onClick={() => setConfirmDelete(req)}
+                          onClick={() => {
+                              if (window.confirm(`Are you sure you want to delete service request "${req.subject}" (${req.requestDate})?`)) {
+                                handleDeleteConfirmed(req);
+                              }
+                            }}
                         >
                           <Trash2 size={14} aria-hidden="true" />
                           Delete
@@ -312,18 +314,6 @@ export default function ServiceRequestPage() {
           </div>
         )}
       </section>
-
-      <ConfirmDialog
-        open={Boolean(confirmDelete)}
-        title="Delete Service Request"
-        message={
-          confirmDelete
-            ? `Are you sure you want to delete service request "${confirmDelete.subject}" (${confirmDelete.requestDate})?`
-            : ''
-        }
-        onConfirm={handleDeleteConfirmed}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

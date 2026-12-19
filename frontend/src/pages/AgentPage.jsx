@@ -4,7 +4,6 @@ import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import agentService from '../services/agentService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
-import ConfirmDialog from '../components/ConfirmDialog';
 
 const INITIAL_FORM = { firstName: '', lastName: '', email: '' };
 
@@ -16,7 +15,6 @@ export default function AgentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const loadAgents = async () => {
     setLoading(true);
@@ -59,11 +57,11 @@ export default function AgentPage() {
     try {
       if (editingAgent) {
         // Preserve existing counter because AgentService.update sets counter from request body
-        await agentService.update(editingAgent.id, {
+        const message = await agentService.update(editingAgent.id, {
           ...trimmed,
           counter: editingAgent.counter || null,
         });
-        setSuccess('Agent updated successfully');
+        setSuccess(typeof message === 'string' ? message : 'Agent updated successfully');
       } else {
         const message = await agentService.create(trimmed);
         setSuccess(typeof message === 'string' ? message : 'Agent saved successfully');
@@ -95,10 +93,7 @@ export default function AgentPage() {
     setError('');
   };
 
-  const handleDeleteConfirmed = async () => {
-    if (!confirmDelete) return;
-    const target = confirmDelete;
-    setConfirmDelete(null);
+  const handleDeleteConfirmed = async (target) => {
     setError('');
     setSuccess('');
     try {
@@ -278,7 +273,11 @@ export default function AgentPage() {
                           <button
                             type="button"
                             className="btn btn-outline-danger btn-sm"
-                            onClick={() => setConfirmDelete(agent)}
+                            onClick={() => {
+                              if (window.confirm(`Are you sure you want to delete agent ${agent.firstName} ${agent.lastName}?`)) {
+                                handleDeleteConfirmed(agent);
+                              }
+                            }}
                           >
                             <Trash2 size={14} aria-hidden="true" />
                             Delete
@@ -293,18 +292,6 @@ export default function AgentPage() {
           )}
         </section>
       </div>
-
-      <ConfirmDialog
-        open={Boolean(confirmDelete)}
-        title="Delete Agent"
-        message={
-          confirmDelete
-            ? `Are you sure you want to delete agent ${confirmDelete.firstName} ${confirmDelete.lastName}?`
-            : ''
-        }
-        onConfirm={handleDeleteConfirmed}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

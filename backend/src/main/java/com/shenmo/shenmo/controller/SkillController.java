@@ -55,7 +55,7 @@ public class SkillController {
     public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody Skill skill) {
         Optional<Skill> updated = skillService.update(id, skill);
         if (updated.isPresent()) {
-            return ResponseEntity.ok(updated.get());
+            return ResponseEntity.ok("Skill updated successfully");
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("The skill with that id does not exist");
     }

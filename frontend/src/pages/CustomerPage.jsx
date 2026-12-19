@@ -4,7 +4,6 @@ import { History, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import customerService from '../services/customerService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
-import ConfirmDialog from '../components/ConfirmDialog';
 
 const INITIAL_FORM = {
   firstName: '',
@@ -24,7 +23,6 @@ export default function CustomerPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const loadAllCustomers = async () => {
     setLoading(true);
@@ -75,8 +73,8 @@ export default function CustomerPage() {
     setSuccess('');
     try {
       if (editingId) {
-        await customerService.update(editingId, payload);
-        setSuccess('Customer updated successfully');
+        const message = await customerService.update(editingId, payload);
+        setSuccess(typeof message === 'string' ? message : 'Customer updated successfully');
       } else {
         const message = await customerService.create(payload);
         setSuccess(typeof message === 'string' ? message : 'Customer saved successfully');
@@ -143,10 +141,7 @@ export default function CustomerPage() {
     loadAllCustomers();
   };
 
-  const handleDeleteConfirmed = async () => {
-    if (!confirmDelete) return;
-    const target = confirmDelete;
-    setConfirmDelete(null);
+  const handleDeleteConfirmed = async (target) => {
     setError('');
     setSuccess('');
     try {
@@ -386,7 +381,11 @@ export default function CustomerPage() {
                           <button
                             type="button"
                             className="btn btn-outline-danger btn-sm"
-                            onClick={() => setConfirmDelete(customer)}
+                            onClick={() => {
+                              if (window.confirm(`Are you sure you want to delete customer ${customer.firstName} ${customer.lastName} (${customer.customerCode})?`)) {
+                                handleDeleteConfirmed(customer);
+                              }
+                            }}
                           >
                             <Trash2 size={14} aria-hidden="true" />
                             Delete
@@ -401,18 +400,6 @@ export default function CustomerPage() {
           )}
         </section>
       </div>
-
-      <ConfirmDialog
-        open={Boolean(confirmDelete)}
-        title="Delete Customer"
-        message={
-          confirmDelete
-            ? `Are you sure you want to delete customer ${confirmDelete.firstName} ${confirmDelete.lastName} (${confirmDelete.customerCode})?`
-            : ''
-        }
-        onConfirm={handleDeleteConfirmed}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

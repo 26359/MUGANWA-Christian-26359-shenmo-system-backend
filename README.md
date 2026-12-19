@@ -1,6 +1,10 @@
-﻿# Shenmo System
+# Shenmo System
 
 Shenmo System is a full-stack customer service management application. The React dashboard uses a Spring Boot REST API backed by PostgreSQL to manage skills, counters, agents, customers, service requests, and service notes.
+
+- **Author:** MUGANWA Christian
+- **Student ID:** 26359
+- **Backend repository:** [Shenmo System backend](https://github.com/26359/MUGANWA-Christian-26359-shenmo-system-backend)
 
 ## Architecture
 

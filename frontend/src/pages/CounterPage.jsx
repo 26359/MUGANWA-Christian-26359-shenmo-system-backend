@@ -3,7 +3,6 @@ import { Pencil, Plus, Trash2, X } from 'lucide-react';
 import counterService from '../services/counterService';
 import { extractErrorMessage } from '../api/api';
 import AlertBanner from '../components/AlertBanner';
-import ConfirmDialog from '../components/ConfirmDialog';
 
 const INITIAL_FORM = { counterNumber: '', name: '' };
 
@@ -16,7 +15,6 @@ export default function CounterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(null);
 
   const loadCounters = async (mode = filterMode) => {
     setLoading(true);
@@ -68,8 +66,8 @@ export default function CounterPage() {
     setSuccess('');
     try {
       if (editingId) {
-        await counterService.update(editingId, payload);
-        setSuccess('Counter updated successfully');
+        const message = await counterService.update(editingId, payload);
+        setSuccess(typeof message === 'string' ? message : 'Counter updated successfully');
       } else {
         const message = await counterService.create(payload);
         setSuccess(typeof message === 'string' ? message : 'Counter saved successfully');
@@ -100,10 +98,7 @@ export default function CounterPage() {
     setError('');
   };
 
-  const handleDeleteConfirmed = async () => {
-    if (!confirmDelete) return;
-    const target = confirmDelete;
-    setConfirmDelete(null);
+  const handleDeleteConfirmed = async (target) => {
     setError('');
     setSuccess('');
     try {
@@ -252,7 +247,11 @@ export default function CounterPage() {
                           <button
                             type="button"
                             className="btn btn-outline-danger btn-sm"
-                            onClick={() => setConfirmDelete(counter)}
+                            onClick={() => {
+                              if (window.confirm(`Are you sure you want to delete counter #${counter.counterNumber} (${counter.name})?`)) {
+                                handleDeleteConfirmed(counter);
+                              }
+                            }}
                           >
                             <Trash2 size={14} aria-hidden="true" />
                             Delete
@@ -267,18 +266,6 @@ export default function CounterPage() {
           )}
         </section>
       </div>
-
-      <ConfirmDialog
-        open={Boolean(confirmDelete)}
-        title="Delete Counter"
-        message={
-          confirmDelete
-            ? `Are you sure you want to delete counter #${confirmDelete.counterNumber} (${confirmDelete.name})?`
-            : ''
-        }
-        onConfirm={handleDeleteConfirmed}
-        onCancel={() => setConfirmDelete(null)}
-      />
     </div>
   );
 }

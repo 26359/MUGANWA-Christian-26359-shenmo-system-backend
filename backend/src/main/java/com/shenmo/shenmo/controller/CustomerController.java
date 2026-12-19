@@ -68,7 +68,7 @@ public class CustomerController {
     public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody Customer customer) {
         Optional<Customer> updated = customerService.update(id, customer);
         if (updated.isPresent()) {
-            return ResponseEntity.ok(updated.get());
+            return ResponseEntity.ok("Customer updated successfully");
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("The customer with that id does not exist");
     }

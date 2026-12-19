@@ -114,7 +114,7 @@ public class ServiceRequestController {
     public ResponseEntity<?> update(@PathVariable UUID id, @RequestBody ServiceRequest serviceRequest) {
         Optional<ServiceRequest> updated = serviceRequestService.update(id, serviceRequest);
         if (updated.isPresent()) {
-            return ResponseEntity.ok(updated.get());
+            return ResponseEntity.ok("Service request updated successfully");
         }
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("The service request with that id does not exist");
     }
